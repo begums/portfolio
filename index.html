@@ -29,9 +29,7 @@
     <!-- ── CONTACT PANEL ── -->
     <div class="panel" id="contactPanel">
         <div class="panel-inner">
-            <button class="close-btn" onclick="closePanel('contactPanel')">Close</button>
             <div class="panel-content">
-                <h2>Contact</h2>
                 <p><a href="mailto:begum.saral@tum.de">begum.saral@tum.de</a></p>
                 <p><a href="mailto:saral.begum@gmail.com">saral.begum@gmail.com</a></p>
                 <p><a href="https://github.com/begums" target="_blank">GitHub ↗</a></p>
@@ -105,14 +103,40 @@
             }
         ];
 
-        // ── Helper to update min-width for all images ──
-        function updateImageMinWidths() {
-            document.querySelectorAll('.proj-title-top').forEach(titleEl => {
-                const textWidth = titleEl.offsetWidth;
-                const imgWrap = titleEl.closest('.project-item').querySelector('.proj-img-wrap');
-                if (imgWrap && textWidth > 0) {
-                    imgWrap.style.minWidth = textWidth + 'px';
+        // ── Helper to grow image height so its natural width covers its label ──
+        // (avoids stretching the wrapper wider than the image itself, which left a gap).
+        // Height-matching alone can still fall short for a portrait image + long title
+        // (viewport-height cap) or right after fonts swap in, so as a backstop the title
+        // is also clamped to whatever width the image actually rendered at, with ellipsis
+        // — the gap is then structurally impossible, not just usually avoided.
+        function adjustImageHeights() {
+            document.querySelectorAll('.project-item').forEach(item => {
+                const titleEl = item.querySelector('.proj-title-top');
+                const imgWrap = item.querySelector('.proj-img-wrap');
+                const img = imgWrap ? imgWrap.querySelector('img') : null;
+                if (!titleEl || !imgWrap || !img) return;
+
+                const baseHeight = parseFloat(item.dataset.baseHeight) || imgWrap.offsetHeight;
+
+                if (!img.naturalWidth || !img.naturalHeight) {
+                    imgWrap.style.height = baseHeight + 'px';
+                    return;
                 }
+
+                // scrollWidth (not offsetWidth) so a previous ellipsis-clamp doesn't
+                // permanently lock in a stale, already-truncated measurement.
+                const textWidth = titleEl.scrollWidth;
+                const aspectRatio = img.naturalWidth / img.naturalHeight;
+                const screenHeight = window.innerHeight - 52;
+                const neededHeight = textWidth / aspectRatio;
+                const targetHeight = Math.min(Math.max(baseHeight, neededHeight), screenHeight);
+
+                imgWrap.style.height = targetHeight + 'px';
+
+                const actualImgWidth = imgWrap.offsetWidth;
+                titleEl.style.maxWidth = actualImgWidth + 'px';
+                titleEl.style.overflow = 'hidden';
+                titleEl.style.textOverflow = 'ellipsis';
             });
         }
 
@@ -133,6 +157,7 @@
                 // Store project data on the element for easy access
                 item.dataset.projectId = p.id;
                 item.dataset.projectData = JSON.stringify(p);
+                item.dataset.baseHeight = randomHeight;
                 
                 item.onclick = () => {
                     // Store project data for project.html to read
@@ -164,10 +189,10 @@
                 track.appendChild(clone);
             });
             
-            // Measure and set image min-widths immediately and after images load
-            updateImageMinWidths();
+            // Adjust heights immediately and after images load
+            adjustImageHeights();
             document.querySelectorAll('.proj-img-wrap img').forEach(img => {
-                img.addEventListener('load', updateImageMinWidths);
+                img.addEventListener('load', adjustImageHeights);
             });
         }
 
@@ -250,15 +275,20 @@
             const screenHeight = window.innerHeight - 52;
             const minHeight = screenHeight * 0.4;
             const maxHeight = screenHeight * 0.9;
-            document.querySelectorAll('.proj-img-wrap').forEach(wrap => {
+            document.querySelectorAll('.project-item').forEach(item => {
                 const randomHeight = Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
-                wrap.style.height = randomHeight + 'px';
+                item.dataset.baseHeight = randomHeight;
             });
-            // Re-measure text widths on resize
-            updateImageMinWidths();
+            // Re-measure text widths and re-derive heights on resize
+            adjustImageHeights();
         });
 
         buildStrip();
+        // Re-run once the web font finishes loading — measuring title width against the
+        // fallback font would under/over-shoot the real rendered width.
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(adjustImageHeights);
+        }
         // Calculate baseWidth (width of original content before cloning) and start auto-scroll
         setTimeout(() => {
             baseWidth = strip.scrollWidth / 2; // Since content is cloned, original is half

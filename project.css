@@ -1,7 +1,7 @@
 /* ── Project page overrides ── */
 
 body.project-page {
-    overflow: auto; /* normal scroll on project page */
+    overflow: hidden; /* page itself never scrolls — the media strip is pinned to the bottom */
 }
 
 /* nav-name as a link back to index */
@@ -12,111 +12,100 @@ body.project-page {
 }
 .nav-name-link:hover { opacity: 0.5; }
 
-#nav-project-title {
-    font-size: 0.78rem;
-    font-weight: 300;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-}
-
-/* ── Main layout: fixed left panel, scrollable right grid ── */
+/* ── Main layout: header/body scroll internally if needed, media strip pinned to bottom ── */
 #projectContent {
-    display: grid;
-    grid-template-columns: 550px 1fr;
-    min-height: calc(100vh - 52px);
-    margin-top: 52px;
-}
-
-/* ── Left info panel ── */
-#projectInfo {
-    position: sticky;
+    position: fixed;
     top: 52px;
-    height: calc(100vh - 52px);
-    padding: 48px 40px 48px 32px;
+    left: 0;
+    right: 0;
+    bottom: 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+}
+
+.proj-top {
+    flex: 1;
+    min-height: 0; /* let this pane scroll instead of pushing the strip off-screen */
     overflow-y: auto;
-}
-
-#projectMeta {
+    padding: 40px 22px 24px;
     display: flex;
-    gap: 12px;
-    align-items: center;
+    flex-direction: column;
+    gap: 40px;
 }
 
-.proj-year {
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
+/* ── Header: large title + red date ── */
+.proj-header {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    width: 66%;
 }
 
 #projectTitle {
-    font-size: 1.4rem;
+    font-size: 4rem;
     font-weight: 400;
-    line-height: 1.3;
+    line-height: 1.05;
     color: var(--ink);
     margin: 0;
+    white-space: nowrap;
 }
 
-#projectDesc {
-    font-size: 0.86rem;
+.proj-year {
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: #e8402c;
+    white-space: nowrap;
+}
+
+/* ── Body: description (2/3) + related paper (1/3) ── */
+.proj-body {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 48px;
+}
+
+.proj-desc {
+    font-size: 0.95rem;
     line-height: 1.85;
     color: var(--ink);
-    opacity: 0.7;
-    margin: 0;
-    flex: 1;
-}
-
-.tech-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    list-style: none;
-    padding: 0;
     margin: 0;
 }
-.tech-list span {
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    border: 1px solid rgba(0,0,0,0.18);
-    padding: 3px 10px;
-}
-
-.ext-link {
-    display: inline-block;
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink);
-    text-decoration: none;
-    border-bottom: 1px solid rgba(0,0,0,0.3);
-    width: fit-content;
-    transition: opacity 0.15s;
-}
-.ext-link:hover { opacity: 0.45; }
 
 .project-publications {
-    font-size: 0.86rem;
+    font-size: 0.9rem;
     line-height: 1.85;
     color: var(--ink);
-    opacity: 0.7;
     margin: 0;
     font-style: italic;
 }
 
-/* ── Right image grid ── */
-#projectImages {
-    padding: 32px;
+.project-publications a {
+    color: var(--ink);
+    text-decoration: none;
+    font-style: normal;
+    border-bottom: 1px solid rgba(0,0,0,0.3);
+    transition: opacity 0.15s;
+}
+.project-publications a:hover { opacity: 0.55; }
+
+/* ── Media strip: pinned to the bottom, flush to both edges ── */
+.media-strip {
+    flex-shrink: 0;
+    width: 100%;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    cursor: grab;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 32px; /* room for captions below the row */
+}
+.media-strip::-webkit-scrollbar { display: none; }
+
+.media-track {
     display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    row-gap: 20px;
-    align-items: stretch;
-    position: relative;
+    gap: 0;
+    width: max-content;
 }
 
 .grid-item {
@@ -124,30 +113,9 @@ body.project-page {
     background: transparent;
     overflow: visible;
     position: relative;
-    height: 400px;
+    height: 33.333vh;
     width: auto;
-    display: flex;
-    flex-direction: column;
-}
-
-.grid-item.multi-col {
-    flex: 0 0 auto;
-}
-
-.force-break {
-    flex-basis: 100%;
-    height: 0;
-    overflow: hidden;
-    padding: 0;
-    margin: 0;
-}
-
-.grid-item.after-break {
-    /* no special styling */
-}
-
-.grid-item.force-break {
-    /* no special styling needed */
+    flex-shrink: 0;
 }
 
 .grid-item img, .grid-item iframe {
@@ -161,17 +129,17 @@ body.project-page {
 }
 
 .grid-item-caption {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 8px;
     font-size: 0.9rem;
     color: var(--ink);
-    margin-top: 8px;
     text-align: center;
-    white-space: nowrap;
+    white-space: normal;
 }
 
-.grid-item.multi-col img, .grid-item.multi-col iframe {
-    max-width: 95%;
-    max-height: 95%;
-}
 .grid-item:hover img, .grid-item:hover iframe {
     transform: scale(1.03);
     filter: grayscale(0%);
@@ -276,19 +244,19 @@ body.project-page {
 
 /* ── Responsive ── */
 @media (max-width: 800px) {
-    #projectContent {
+    .proj-top {
+        padding: 24px 20px 20px;
+        gap: 24px;
+    }
+    .proj-header {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    #projectTitle {
+        white-space: normal;
+    }
+    .proj-body {
         grid-template-columns: 1fr;
-    }
-    #projectInfo {
-        position: relative;
-        top: auto;
-        height: auto;
-        border-right: none;
-        border-bottom: 1px solid rgba(0,0,0,0.08);
-        padding: 32px 24px;
-    }
-    #projectImages {
-        padding: 24px;
-        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
     }
 }

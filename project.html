@@ -21,17 +21,23 @@
 
     <!-- ── PROJECT CONTENT ── -->
     <main id="projectContent">
-        <aside id="projectInfo">
-            <div id="projectMeta">
-                <span id="projectTag" class="proj-tag"></span>
+        <div class="proj-top">
+            <div class="proj-header">
+                <h1 id="projectTitle"></h1>
                 <span id="projectYear" class="proj-year"></span>
             </div>
-            <h1 id="projectTitle"></h1>
-            <p id="projectDesc"></p>
-            <p id="projectPublications" class="project-publications"></p>
-            <ul id="projectTech" class="tech-list"></ul>
-        </aside>
-        <section id="projectImages"></section>
+
+            <div class="proj-body">
+                <p id="projectDesc" class="proj-desc"></p>
+                <div id="projectPubCol" class="proj-pub-col">
+                    <p id="projectPublications" class="project-publications"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="mediaStrip" class="media-strip">
+            <div id="mediaTrack" class="media-track"></div>
+        </div>
     </main>
 
     <!-- ── LIGHTBOX ── -->
@@ -47,9 +53,7 @@
     <!-- ── CONTACT PANEL ── -->
     <div class="panel" id="contactPanel">
         <div class="panel-inner">
-            <button class="close-btn" onclick="closePanel('contactPanel')">Close</button>
             <div class="panel-content">
-                <h2>Contact</h2>
                 <p><a href="mailto:begum.saral@tum.de">begum.saral@tum.de</a></p>
                 <p><a href="mailto:saral.begum@gmail.com">saral.begum@gmail.com</a></p>
                 <p><a href="https://github.com/begums" target="_blank">GitHub ↗</a></p>
@@ -85,165 +89,132 @@
             currentProject = p;
 
             document.title = `${p.title} — Begüm Saral`;
-            document.getElementById('projectTag').textContent = p.tag;
-            document.getElementById('projectYear').textContent = p.year;
             document.getElementById('projectTitle').textContent = p.title;
+            document.getElementById('projectYear').textContent = p.year;
             document.getElementById('projectDesc').textContent = p.description;
-
-            const techList = document.getElementById('projectTech');
-            (p.keywords || []).forEach(k => {
-                const span = document.createElement('span');
-                span.textContent = k;
-                techList.appendChild(span);
-            });
+            fitProjectTitle();
 
             const pubsElement = document.getElementById('projectPublications');
+            const pubCol = document.getElementById('projectPubCol');
             if (p.publications) {
                 pubsElement.innerHTML = p.publications;
+                pubCol.style.display = '';
             } else {
-                pubsElement.style.display = 'none';
+                pubCol.style.display = 'none';
             }
 
-            const grid = document.getElementById('projectImages');
+            const track = document.getElementById('mediaTrack');
             allMediaItems = [];
+
+            function addImageItem(src, caption) {
+                const div = document.createElement('div');
+                div.className = 'grid-item';
+                const index = allMediaItems.length;
+                div.onclick = () => openLightbox(index);
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = p.title;
+                div.appendChild(img);
+                if (caption) {
+                    const captionEl = document.createElement('div');
+                    captionEl.className = 'grid-item-caption';
+                    captionEl.textContent = caption;
+                    div.appendChild(captionEl);
+                }
+                track.appendChild(div);
+                allMediaItems.push({ type: 'image', src });
+            }
 
             // Add vimeo video if available
             if (p.vimeo_id) {
                 const vimeoDiv = document.createElement('div');
                 vimeoDiv.className = 'grid-item';
+                vimeoDiv.dataset.vimeoId = p.vimeo_id;
                 const vimeoIndex = allMediaItems.length;
                 vimeoDiv.onclick = () => openLightbox(vimeoIndex);
-                
-                // Fetch Vimeo thumbnail
-                let thumbnailLoaded = false;
+
+                // Fetch Vimeo thumbnail — applied to every matching grid-item
+                // (original + the looped clone made later) once it resolves.
                 fetch(`https://vimeo.com/api/oembed.json?url=https://vimeo.com/${p.vimeo_id}`)
                     .then(res => res.json())
                     .then(data => {
-                        const img = document.createElement('img');
-                        img.src = data.thumbnail_url;
-                        img.alt = 'Video thumbnail';
-                        img.style.width = '100%';
-                        img.style.height = '100%';
-                        img.style.objectFit = 'contain';
-                        vimeoDiv.appendChild(img);
-                        thumbnailLoaded = true;
+                        document.querySelectorAll(`.grid-item[data-vimeo-id="${p.vimeo_id}"]`).forEach(div => {
+                            if (div.querySelector('img')) return;
+                            const img = document.createElement('img');
+                            img.src = data.thumbnail_url;
+                            img.alt = 'Video thumbnail';
+                            div.insertBefore(img, div.firstChild);
+                        });
                     })
                     .catch(() => {
-                        // No thumbnail available - show black box
-                        if (!thumbnailLoaded) {
-                            vimeoDiv.style.background = '#1a1a1a';
-                            vimeoDiv.style.minHeight = '400px';
-                        }
+                        document.querySelectorAll(`.grid-item[data-vimeo-id="${p.vimeo_id}"]`).forEach(div => {
+                            div.style.background = '#1a1a1a';
+                        });
                     });
-                
+
                 const overlay = document.createElement('div');
                 overlay.className = 'grid-item-overlay';
-                
+
                 const playButton = document.createElement('div');
                 playButton.className = 'play-button';
                 playButton.innerHTML = '▶';
                 playButton.style.color = '#fff';
                 playButton.style.fontSize = '24px';
                 playButton.style.lineHeight = '1';
-                
+
                 overlay.appendChild(playButton);
                 vimeoDiv.appendChild(overlay);
-                grid.appendChild(vimeoDiv);
+                track.appendChild(vimeoDiv);
                 allMediaItems.push({ type: 'vimeo', vimeo_id: p.vimeo_id });
             }
 
-            // Add images (supports both array and object formats)
+            // Add images (supports both array and object formats); shown as one
+            // continuous row, so breakLine/colSpan positioning hints are ignored.
             if (p.images) {
-                const isObjectFormat = !Array.isArray(p.images);
-                
-                if (isObjectFormat) {
-                    // Object format with grid positions
-                    let lastWasBreak = false;
-                    Object.values(p.images).forEach(item => {
-                        if (item.breakLine) {
-                            const spacer = document.createElement('div');
-                            spacer.className = 'force-break';
-                            grid.appendChild(spacer);
-                            lastWasBreak = true;
-                            return;
-                        }
-                        
-                        const div = document.createElement('div');
-                        div.className = 'grid-item' + (item.colSpan && item.colSpan > 1 ? ' multi-col' : '') + (lastWasBreak ? ' after-break' : '');
-                        lastWasBreak = false;
-                        const imageIndex = allMediaItems.length;
-                        div.onclick = () => openLightbox(imageIndex);
-                        const img = document.createElement('img');
-                        img.src = item.src;
-                        img.alt = p.title;
-                        div.appendChild(img);
-                        if (item.caption) {
-                            const caption = document.createElement('div');
-                            caption.className = 'grid-item-caption';
-                            caption.textContent = item.caption;
-                            div.appendChild(caption);
-                        }
-                        grid.appendChild(div);
-                        allMediaItems.push({ type: 'image', src: item.src });
-                    });
-                } else {
-                    // Array format (backward compatible)
-                    p.images.forEach((item, idx) => {
-                        // Support both string format and object format with breakLine
-                        const src = typeof item === 'string' ? item : item.src;
-                        const breakLine = typeof item === 'object' && item.breakLine;
-                        
-                        // Track if next item should be marked as after-break
-                        if (breakLine) {
-                            const spacer = document.createElement('div');
-                            spacer.className = 'force-break';
-                            grid.appendChild(spacer);
-                        }
-                        
-                        if (typeof item === 'string') {
-                            // String items can't be marked as after-break since there's no breakLine info
-                            const div = document.createElement('div');
-                            div.className = 'grid-item';
-                            const imageIndex = allMediaItems.length;
-                            div.onclick = () => openLightbox(imageIndex);
-                            const img = document.createElement('img');
-                            img.src = item;
-                            img.alt = p.title;
-                            div.appendChild(img);
-                            grid.appendChild(div);
-                            allMediaItems.push({ type: 'image', src: item });
-                        } else {
-                            const div = document.createElement('div');
-                            div.className = 'grid-item';
-                            const imageIndex = allMediaItems.length;
-                            div.onclick = () => openLightbox(imageIndex);
-                            const img = document.createElement('img');
-                            img.src = src;
-                            img.alt = p.title;
-                            div.appendChild(img);
-                            if (item.caption) {
-                                const caption = document.createElement('div');
-                                caption.className = 'grid-item-caption';
-                                caption.textContent = item.caption;
-                                div.appendChild(caption);
-                            }
-                            grid.appendChild(div);
-                            allMediaItems.push({ type: 'image', src: src });
-                        }
-                    });
-                }
+                const list = Array.isArray(p.images) ? p.images : Object.values(p.images);
+                list.forEach(item => {
+                    if (item && item.breakLine) return;
+                    const src = typeof item === 'string' ? item : item.src;
+                    const caption = typeof item === 'object' ? item.caption : '';
+                    addImageItem(src, caption);
+                });
             } else if (p.cover) {
-                const div = document.createElement('div');
-                div.className = 'grid-item';
-                const imageIndex = allMediaItems.length;
-                div.onclick = () => openLightbox(imageIndex);
-                const img = document.createElement('img');
-                img.src = p.cover;
-                img.alt = p.title;
-                div.appendChild(img);
-                grid.appendChild(div);
-                allMediaItems.push({ type: 'image', src: p.cover });
+                addImageItem(p.cover, '');
             }
+
+            // Duplicate the row for a seamless scrolling loop, same as the home page strip.
+            const originals = Array.from(track.children);
+            originals.forEach((node, index) => {
+                const clone = node.cloneNode(true);
+                clone.onclick = () => openLightbox(index);
+                track.appendChild(clone);
+            });
+
+            setTimeout(() => {
+                mediaBaseWidth = track.scrollWidth / 2;
+                mediaAutoScroll();
+            }, 100);
+        }
+
+        // ── Fit the title to one line within ~2/3 of the page width ──
+        function fitProjectTitle() {
+            const header = document.querySelector('.proj-header');
+            const titleEl = document.getElementById('projectTitle');
+            const yearEl = document.getElementById('projectYear');
+            if (!header || !titleEl) return;
+            titleEl.style.fontSize = '';
+            // Below 800px the title wraps instead (see project.css) — no shrink-to-fit needed.
+            if (window.innerWidth <= 800) return;
+            const available = header.clientWidth - yearEl.offsetWidth - 20;
+            const natural = titleEl.scrollWidth;
+            if (available > 0 && natural > available) {
+                const baseSize = parseFloat(getComputedStyle(titleEl).fontSize);
+                titleEl.style.fontSize = (baseSize * (available / natural)) + 'px';
+            }
+        }
+        window.addEventListener('resize', fitProjectTitle);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fitProjectTitle);
         }
 
         function openLightbox(index) {
@@ -330,6 +301,52 @@
             if (e.key === 'Escape')
                 document.querySelectorAll('.panel.active').forEach(p => closePanel(p.id));
         });
+
+        // ── Media strip behavior (mirrors the home page scroll strip) ──
+        const mediaStrip = document.getElementById('mediaStrip');
+        const mediaTrack = document.getElementById('mediaTrack');
+        const MEDIA_AUTO_SCROLL_SPEED = 0.5;
+        let mediaAutoScrollActive = true;
+        let mediaAutoScrollTimeout;
+        let mediaBaseWidth = 0;
+
+        function mediaAutoScroll() {
+            if (mediaAutoScrollActive) {
+                mediaStrip.scrollLeft += MEDIA_AUTO_SCROLL_SPEED;
+                if (mediaStrip.scrollLeft >= mediaBaseWidth) {
+                    mediaStrip.scrollLeft = 0;
+                }
+            }
+            requestAnimationFrame(mediaAutoScroll);
+        }
+
+        function pauseMediaAutoScroll() {
+            mediaAutoScrollActive = false;
+            clearTimeout(mediaAutoScrollTimeout);
+            mediaAutoScrollTimeout = setTimeout(() => { mediaAutoScrollActive = true; }, 3000);
+        }
+
+        let mediaIsDown = false, mediaStartX, mediaScrollLeft;
+        mediaStrip.addEventListener('mousedown', e => {
+            pauseMediaAutoScroll();
+            mediaIsDown = true;
+            mediaStrip.style.cursor = 'grabbing';
+            mediaStartX = e.pageX - mediaStrip.offsetLeft;
+            mediaScrollLeft = mediaStrip.scrollLeft;
+        });
+        mediaStrip.addEventListener('mouseleave', () => { mediaIsDown = false; mediaStrip.style.cursor = 'grab'; });
+        mediaStrip.addEventListener('mouseup', () => { mediaIsDown = false; mediaStrip.style.cursor = 'grab'; });
+        mediaStrip.addEventListener('mousemove', e => {
+            if (!mediaIsDown) return;
+            e.preventDefault();
+            const x = e.pageX - mediaStrip.offsetLeft;
+            mediaStrip.scrollLeft = mediaScrollLeft - (x - mediaStartX) * 1.2;
+        });
+        mediaStrip.addEventListener('wheel', e => {
+            pauseMediaAutoScroll();
+            e.preventDefault();
+            mediaStrip.scrollLeft += e.deltaY * 0.5;
+        }, { passive: false });
 
         loadProject();
     </script>
