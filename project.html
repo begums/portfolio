@@ -28,7 +28,16 @@
             </div>
 
             <div class="proj-body">
-                <p id="projectDesc" class="proj-desc"></p>
+                <div class="proj-desc-wrap">
+                    <p id="projectDesc" class="proj-desc"></p>
+                    <div class="desc-scrollbar" id="descScrollbar">
+                        <div class="desc-scroll-arrow desc-scroll-up" id="descScrollUp"></div>
+                        <div class="desc-scroll-track" id="descScrollTrack">
+                            <div class="desc-scroll-knob" id="descScrollKnob"></div>
+                        </div>
+                        <div class="desc-scroll-arrow desc-scroll-down" id="descScrollDown"></div>
+                    </div>
+                </div>
                 <div id="projectPubCol" class="proj-pub-col">
                     <p id="projectPublications" class="project-publications"></p>
                 </div>
@@ -44,9 +53,6 @@
     <div class="lightbox" id="lightbox">
         <div class="lightbox-content">
             <div id="lightboxMedia"></div>
-            <button class="lightbox-nav lightbox-prev" onclick="lightboxPrev()">&lt;</button>
-            <button class="lightbox-nav lightbox-next" onclick="lightboxNext()">&gt;</button>
-            <button class="lightbox-close" onclick="closeLightbox()">×</button>
         </div>
     </div>
 
@@ -93,6 +99,7 @@
             document.getElementById('projectYear').textContent = p.year;
             document.getElementById('projectDesc').textContent = p.description;
             fitProjectTitle();
+            updateDescScrollUI();
 
             const pubsElement = document.getElementById('projectPublications');
             const pubCol = document.getElementById('projectPubCol');
@@ -217,6 +224,38 @@
             document.fonts.ready.then(fitProjectTitle);
         }
 
+        // ── Custom scrollbar for the description: arrows + a fixed-size round knob ──
+        // (native scrollbar thumbs can't be forced to a fixed circular size, so this
+        // replaces the native one entirely rather than styling it)
+        const descEl = document.getElementById('projectDesc');
+        const descScrollbar = document.getElementById('descScrollbar');
+        const descUp = document.getElementById('descScrollUp');
+        const descDown = document.getElementById('descScrollDown');
+        const descTrack = document.getElementById('descScrollTrack');
+        const descKnob = document.getElementById('descScrollKnob');
+
+        function updateDescScrollUI() {
+            if (!descEl || !descScrollbar || !descTrack || !descKnob) return;
+            const maxScroll = descEl.scrollHeight - descEl.clientHeight;
+
+            if (maxScroll <= 0) {
+                descScrollbar.style.display = 'none';
+                return;
+            }
+
+            descScrollbar.style.display = '';
+            const trackRange = descTrack.clientHeight - descKnob.offsetHeight;
+            const ratio = descEl.scrollTop / maxScroll;
+            descKnob.style.top = (ratio * trackRange) + 'px';
+        }
+
+        if (descEl) {
+            descEl.addEventListener('scroll', updateDescScrollUI);
+            window.addEventListener('resize', updateDescScrollUI);
+            descUp.addEventListener('click', () => descEl.scrollBy({ top: -80, behavior: 'smooth' }));
+            descDown.addEventListener('click', () => descEl.scrollBy({ top: 80, behavior: 'smooth' }));
+        }
+
         function openLightbox(index) {
             currentMediaIndex = index;
             updateLightbox();
@@ -227,18 +266,9 @@
         function closeLightbox() {
             document.getElementById('lightbox').classList.remove('active');
             document.body.style.overflow = '';
-        }
-
-        function lightboxNext() {
-            event.stopPropagation();
-            currentMediaIndex = (currentMediaIndex + 1) % allMediaItems.length;
-            updateLightbox();
-        }
-
-        function lightboxPrev() {
-            event.stopPropagation();
-            currentMediaIndex = (currentMediaIndex - 1 + allMediaItems.length) % allMediaItems.length;
-            updateLightbox();
+            // Just hiding the overlay leaves a playing <iframe> running (and audible) in
+            // the background — remove it so the video actually stops.
+            document.getElementById('lightboxMedia').innerHTML = '';
         }
 
         function updateLightbox() {
@@ -265,22 +295,13 @@
             }
         }
 
-        // Close lightbox when clicking the image or background
-        document.getElementById('lightbox').addEventListener('click', function(e) {
-            // Close on any click except the nav buttons
-            if (!e.target.closest('.lightbox-nav')) {
-                closeLightbox();
-            }
-        });
+        // Clicking anywhere in the lightbox — sides included — closes it
+        document.getElementById('lightbox').addEventListener('click', closeLightbox);
 
-        // Close on Esc, navigate with arrow keys
+        // Close on Esc
         document.addEventListener('keydown', e => {
             const lightbox = document.getElementById('lightbox');
-            if (lightbox.classList.contains('active')) {
-                if (e.key === 'Escape') closeLightbox();
-                if (e.key === 'ArrowRight') lightboxNext();
-                if (e.key === 'ArrowLeft') lightboxPrev();
-            }
+            if (lightbox.classList.contains('active') && e.key === 'Escape') closeLightbox();
         });
 
         // ── Panel functions ──

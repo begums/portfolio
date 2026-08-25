@@ -128,7 +128,7 @@
                 const textWidth = titleEl.scrollWidth;
                 const aspectRatio = img.naturalWidth / img.naturalHeight;
                 const screenHeight = window.innerHeight - 52;
-                const neededHeight = textWidth / aspectRatio;
+                const neededHeight = (textWidth+5) / aspectRatio;
                 const targetHeight = Math.min(Math.max(baseHeight, neededHeight), screenHeight);
 
                 imgWrap.style.height = targetHeight + 'px';

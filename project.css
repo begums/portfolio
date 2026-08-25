@@ -25,16 +25,17 @@ body.project-page {
 
 .proj-top {
     flex: 1;
-    min-height: 0; /* let this pane scroll instead of pushing the strip off-screen */
-    overflow-y: auto;
-    padding: 40px 22px 24px;
+    min-height: 0; /* lets proj-body shrink so its own scroll kicks in, not the whole pane */
+    overflow: hidden;
+    padding: 25px 19px 24px;
     display: flex;
     flex-direction: column;
     gap: 40px;
 }
 
-/* ── Header: large title + red date ── */
+/* ── Header: large title + red date — stays put, never scrolls ── */
 .proj-header {
+    flex-shrink: 0;
     display: flex;
     align-items: baseline;
     gap: 20px;
@@ -57,18 +58,77 @@ body.project-page {
     white-space: nowrap;
 }
 
-/* ── Body: description (2/3) + related paper (1/3) ── */
+/* ── Body: description (2/3, scrolls on its own) + related paper (1/3, stays put) ── */
 .proj-body {
+    flex: 1;
+    min-height: 0;
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 48px;
 }
 
+.proj-desc-wrap {
+    position: relative;
+    min-height: 0;
+    display: flex;
+    gap: 10px;
+}
+
 .proj-desc {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
     font-size: 0.95rem;
     line-height: 1.85;
     color: var(--ink);
     margin: 0;
+    scrollbar-width: none; /* native scrollbar is fully replaced by .desc-scrollbar */
+}
+.proj-desc::-webkit-scrollbar { display: none; }
+
+/* Custom scrollbar: arrows + a fixed-size round knob (native thumbs can't be forced circular) */
+.desc-scrollbar {
+    flex-shrink: 0;
+    width: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.desc-scroll-arrow {
+    flex-shrink: 0;
+    width: 0;
+    height: 0;
+    cursor: pointer;
+}
+.desc-scroll-up {
+    margin-bottom: 10px;
+    border-style: solid;
+    border-width: 0 6px 8px 6px;
+    border-color: transparent transparent #000 transparent;
+}
+.desc-scroll-down {
+    margin-top: 10px;
+    border-style: solid;
+    border-width: 8px 6px 0 6px;
+    border-color: #000 transparent transparent transparent;
+}
+.desc-scroll-track {
+    position: relative;
+    flex: 1;
+    width: 14px;
+}
+
+.desc-scroll-knob {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #000;
+    transform: translateX(-50%);
 }
 
 .project-publications {
@@ -204,42 +264,11 @@ body.project-page {
     pointer-events: auto;
 }
 
-.lightbox-nav,
-.lightbox-close {
-    pointer-events: auto;
-}
-
 .lightbox-media {
     max-width: 85%;
     max-height: 100%;
     object-fit: contain;
     border: none;
-}
-
-.lightbox-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background: transparent;
-    border: none;
-    color: white;
-    font-size: 1rem;
-    font-weight: 700;
-    width: 40px;
-    height: 40px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.2s;
-    z-index: 310;
-}
-.lightbox-nav:hover { opacity: 0.7; }
-.lightbox-prev { left: 16px; }
-.lightbox-next { right: 16px; }
-
-.lightbox-close {
-    display: none;
 }
 
 /* ── Responsive ── */
