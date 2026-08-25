@@ -138,6 +138,12 @@
                 titleEl.style.overflow = 'hidden';
                 titleEl.style.textOverflow = 'ellipsis';
             });
+
+            // Track width changes as images finish loading and get properly sized —
+            // recompute the seamless-loop reset point so auto-scroll (started from a
+            // fixed short timeout) doesn't keep looping on a stale, too-small width
+            // captured before slow-loading images were ready.
+            if (strip) baseWidth = strip.scrollWidth / 2;
         }
 
         // ── Build scroll strip ──
@@ -189,10 +195,16 @@
                 track.appendChild(clone);
             });
             
-            // Adjust heights immediately and after images load
+            // Adjust heights immediately and after images load. A cached image can fire
+            // 'load' before this listener is even attached, so check img.complete first
+            // instead of relying on the event alone.
             adjustImageHeights();
             document.querySelectorAll('.proj-img-wrap img').forEach(img => {
-                img.addEventListener('load', adjustImageHeights);
+                if (img.complete) {
+                    adjustImageHeights();
+                } else {
+                    img.addEventListener('load', adjustImageHeights);
+                }
             });
         }
 

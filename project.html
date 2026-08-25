@@ -151,6 +151,11 @@
                             img.src = data.thumbnail_url;
                             img.alt = 'Video thumbnail';
                             div.insertBefore(img, div.firstChild);
+                            if (img.complete) {
+                                recalcMediaBaseWidth();
+                            } else {
+                                img.addEventListener('load', recalcMediaBaseWidth);
+                            }
                         });
                     })
                     .catch(() => {
@@ -197,10 +202,27 @@
                 track.appendChild(clone);
             });
 
+            // Images can still be loading on a slow connection when this first runs, so
+            // the seamless-loop width would be captured too small — recompute it as each
+            // image actually finishes loading (checking img.complete too, since a cached
+            // image's 'load' event can fire before a listener is even attached).
+            document.querySelectorAll('#mediaTrack img').forEach(img => {
+                if (img.complete) {
+                    recalcMediaBaseWidth();
+                } else {
+                    img.addEventListener('load', recalcMediaBaseWidth);
+                }
+            });
+
             setTimeout(() => {
-                mediaBaseWidth = track.scrollWidth / 2;
+                recalcMediaBaseWidth();
                 mediaAutoScroll();
             }, 100);
+        }
+
+        function recalcMediaBaseWidth() {
+            const track = document.getElementById('mediaTrack');
+            if (track) mediaBaseWidth = track.scrollWidth / 2;
         }
 
         // ── Fit the title to one line within ~2/3 of the page width ──
