@@ -152,9 +152,13 @@
                             img.alt = 'Video thumbnail';
                             div.insertBefore(img, div.firstChild);
                             if (img.complete) {
+                                applyGridItemAspectRatio(div, img);
                                 recalcMediaBaseWidth();
                             } else {
-                                img.addEventListener('load', recalcMediaBaseWidth);
+                                img.addEventListener('load', () => {
+                                    applyGridItemAspectRatio(div, img);
+                                    recalcMediaBaseWidth();
+                                });
                             }
                         });
                     })
@@ -207,10 +211,15 @@
             // image actually finishes loading (checking img.complete too, since a cached
             // image's 'load' event can fire before a listener is even attached).
             document.querySelectorAll('#mediaTrack img').forEach(img => {
+                const div = img.closest('.grid-item');
                 if (img.complete) {
+                    applyGridItemAspectRatio(div, img);
                     recalcMediaBaseWidth();
                 } else {
-                    img.addEventListener('load', recalcMediaBaseWidth);
+                    img.addEventListener('load', () => {
+                        applyGridItemAspectRatio(div, img);
+                        recalcMediaBaseWidth();
+                    });
                 }
             });
 
@@ -218,6 +227,16 @@
                 recalcMediaBaseWidth();
                 mediaAutoScroll();
             }, 100);
+        }
+
+        // Sets the ratio explicitly instead of relying on the browser to infer width
+        // from a percentage-width <img> inside an auto-width flex item — that inference
+        // is a CSS spec corner case Chromium and Safari apparently don't resolve the
+        // same way. aspect-ratio (with the fixed CSS height) removes the guesswork.
+        function applyGridItemAspectRatio(div, img) {
+            if (div && img.naturalWidth && img.naturalHeight) {
+                div.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight;
+            }
         }
 
         function recalcMediaBaseWidth() {

@@ -132,8 +132,13 @@
                 targetHeight = Math.min(targetHeight, maxAllowedWidth / aspectRatio);
 
                 imgWrap.style.height = targetHeight + 'px';
+                // Set the ratio explicitly instead of relying on the browser to infer
+                // width from a percentage-width <img> inside an auto-width flex column —
+                // that inference is a CSS spec corner case that Chromium and Safari
+                // apparently don't resolve the same way. aspect-ratio removes the guesswork.
+                imgWrap.style.aspectRatio = aspectRatio;
 
-                const actualImgWidth = imgWrap.offsetWidth;
+                const actualImgWidth = targetHeight * aspectRatio;
                 titleEl.style.maxWidth = actualImgWidth + 'px';
                 titleEl.style.overflow = 'hidden';
                 titleEl.style.textOverflow = 'ellipsis';
