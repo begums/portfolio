@@ -139,7 +139,7 @@ nav {
     font-weight: 400;
     color: var(--ink);
     line-height: 1.2;
-    white-space: nowrap;
+    white-space: normal; /* wraps if wider than its image — see adjustImageHeights() */
 }
 
 /* Items align to bottom for image only */

@@ -97,12 +97,8 @@
             }
         ];
 
-        // ── Helper to grow image height so its natural width covers its label ──
-        // (avoids stretching the wrapper wider than the image itself, which left a gap).
-        // Height-matching alone can still fall short for a portrait image + long title
-        // (viewport-height cap) or right after fonts swap in, so as a backstop the title
-        // is also clamped to whatever width the image actually rendered at, with ellipsis
-        // — the gap is then structurally impossible, not just usually avoided.
+        // ── Set each image's width from its own aspect ratio, then keep the label
+        // from ever being wider than its image (wrapping onto a 2nd line if needed) ──
         function adjustImageHeights() {
             document.querySelectorAll('.project-item').forEach(item => {
                 const titleEl = item.querySelector('.proj-title-top');
@@ -110,38 +106,14 @@
                 const img = imgWrap ? imgWrap.querySelector('img') : null;
                 if (!titleEl || !imgWrap || !img) return;
 
-                const baseHeight = parseFloat(item.dataset.baseHeight) || imgWrap.offsetHeight;
+                const height = parseFloat(item.dataset.baseHeight) || imgWrap.offsetHeight;
+                imgWrap.style.height = height + 'px';
 
-                if (!img.naturalWidth || !img.naturalHeight) {
-                    imgWrap.style.height = baseHeight + 'px';
-                    return;
+                if (img.naturalWidth && img.naturalHeight) {
+                    imgWrap.style.aspectRatio = img.naturalWidth / img.naturalHeight;
                 }
 
-                // scrollWidth (not offsetWidth) so a previous ellipsis-clamp doesn't
-                // permanently lock in a stale, already-truncated measurement. Capped to
-                // the viewport width — on a narrow phone a long nowrap label can be wider
-                // than the screen itself, which would otherwise force the image (and its
-                // whole row item) far wider than the phone, too.
-                const maxAllowedWidth = window.innerWidth - 40;
-                const textWidth = Math.min(titleEl.scrollWidth, maxAllowedWidth);
-                const aspectRatio = img.naturalWidth / img.naturalHeight;
-                const screenHeight = window.innerHeight - 52;
-                const neededHeight = (textWidth+5) / aspectRatio;
-                let targetHeight = Math.min(Math.max(baseHeight, neededHeight), screenHeight);
-                // Belt-and-suspenders: also cap by the resulting width directly.
-                targetHeight = Math.min(targetHeight, maxAllowedWidth / aspectRatio);
-
-                imgWrap.style.height = targetHeight + 'px';
-                // Set the ratio explicitly instead of relying on the browser to infer
-                // width from a percentage-width <img> inside an auto-width flex column —
-                // that inference is a CSS spec corner case that Chromium and Safari
-                // apparently don't resolve the same way. aspect-ratio removes the guesswork.
-                imgWrap.style.aspectRatio = aspectRatio;
-
-                const actualImgWidth = targetHeight * aspectRatio;
-                titleEl.style.maxWidth = actualImgWidth + 'px';
-                titleEl.style.overflow = 'hidden';
-                titleEl.style.textOverflow = 'ellipsis';
+                titleEl.style.maxWidth = imgWrap.offsetWidth + 'px';
             });
 
             // Track width changes as images finish loading and get properly sized —
@@ -159,10 +131,10 @@
             PROJECTS.forEach((p, i) => {
                 const item = document.createElement('div');
                 item.className = 'project-item';
-                // Generate random height between 40% and 90% of viewport (accounting for nav)
+                // Generate random height between a fixed floor and 90% of viewport (accounting for nav)
                 const screenHeight = window.innerHeight - 52;
-                const minHeight = screenHeight * 0.5;
-                const maxHeight = screenHeight * 0.9;
+                const minHeight = 450;
+                const maxHeight = Math.max(screenHeight * 0.9, minHeight);
                 const randomHeight = Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
                 
                 // Store project data on the element for easy access
@@ -290,8 +262,8 @@
         // ── Resize handler ──
         window.addEventListener('resize', () => {
             const screenHeight = window.innerHeight - 52;
-            const minHeight = screenHeight * 0.4;
-            const maxHeight = screenHeight * 0.9;
+            const minHeight = 400;
+            const maxHeight = Math.max(screenHeight * 0.9, minHeight);
             document.querySelectorAll('.project-item').forEach(item => {
                 const randomHeight = Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
                 item.dataset.baseHeight = randomHeight;
