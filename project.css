@@ -271,21 +271,35 @@ body.project-page {
     border: none;
 }
 
-/* ── Responsive ── */
+/* ── Responsive: title, text and paper name become one scrollable block ── */
 @media (max-width: 800px) {
     .proj-top {
+        display: block;         /* plain stacking — no flex distribution to fight with */
         padding: 24px 20px 20px;
-        gap: 24px;
+        overflow-y: auto;       /* title scrolls together with the rest — not pinned */
+        scrollbar-width: none;  /* no visible scrollbar, this is a phone */
+    }
+    .proj-top::-webkit-scrollbar {
+        display: none;
     }
     .proj-header {
         width: 100%;
         flex-wrap: wrap;
+        margin-bottom: 24px;
     }
     #projectTitle {
         white-space: normal;
     }
     .proj-body {
-        grid-template-columns: 1fr;
-        gap: 24px;
+        display: block;
+    }
+    .proj-desc-wrap {
+        margin-bottom: 24px;
+    }
+    .proj-desc {
+        overflow: visible;      /* no separate inner scroll — proj-top handles it */
+    }
+    .desc-scrollbar {
+        display: none;          /* no scrollbar UI needed on phone */
     }
 }
