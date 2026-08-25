@@ -155,8 +155,8 @@ body.project-page {
     overflow-x: scroll;
     overflow-y: hidden;
     cursor: grab;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
+    /* No scroll-behavior:smooth or -webkit-overflow-scrolling:touch here — both fight
+       the requestAnimationFrame-driven auto-scroll on iOS Safari and can stall it. */
     scrollbar-width: none;
     padding-bottom: 32px; /* room for captions below the row */
 }
@@ -289,6 +289,7 @@ body.project-page {
     }
     #projectTitle {
         white-space: normal;
+        font-size: 2.3rem; /* small enough that even the longest word fits on one line */
     }
     .proj-body {
         display: block;

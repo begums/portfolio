@@ -67,8 +67,8 @@ nav {
     overflow-x: scroll;
     overflow-y: hidden;
     cursor: grab;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
+    /* No scroll-behavior:smooth or -webkit-overflow-scrolling:touch here — both fight
+       the requestAnimationFrame-driven auto-scroll on iOS Safari and can stall it. */
     scrollbar-width: none;
 }
 #scrollStrip::-webkit-scrollbar { display: none; }
