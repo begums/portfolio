@@ -70,6 +70,9 @@ nav {
     /* No scroll-behavior:smooth or -webkit-overflow-scrolling:touch here — both fight
        the requestAnimationFrame-driven auto-scroll on iOS Safari and can stall it. */
     scrollbar-width: none;
+    /* iOS Safari can silently fail to repaint a JS-driven scrollLeft loop unless the
+       element is promoted to its own compositor layer — this forces that promotion. */
+    will-change: transform;
 }
 #scrollStrip::-webkit-scrollbar { display: none; }
 

@@ -159,6 +159,9 @@ body.project-page {
        the requestAnimationFrame-driven auto-scroll on iOS Safari and can stall it. */
     scrollbar-width: none;
     padding-bottom: 32px; /* room for captions below the row */
+    /* iOS Safari can silently fail to repaint a JS-driven scrollLeft loop unless the
+       element is promoted to its own compositor layer — this forces that promotion. */
+    will-change: transform;
 }
 .media-strip::-webkit-scrollbar { display: none; }
 

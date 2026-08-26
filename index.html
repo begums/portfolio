@@ -131,8 +131,10 @@
             PROJECTS.forEach((p, i) => {
                 const item = document.createElement('div');
                 item.className = 'project-item';
-                // Generate random height between a fixed floor and 90% of viewport (accounting for nav)
-                const screenHeight = window.innerHeight - 52;
+                // Generate random height between a fixed floor and 90% of viewport (accounting for
+                // nav, plus a little extra headroom on phones so the tallest images don't touch it)
+                const mobileTopGap = window.innerWidth <= 600 ? 20 : 0;
+                const screenHeight = window.innerHeight - 52 - mobileTopGap;
                 const minHeight = 450;
                 const maxHeight = Math.max(screenHeight * 0.9, minHeight);
                 const randomHeight = Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
@@ -261,7 +263,8 @@
 
         // ── Resize handler ──
         window.addEventListener('resize', () => {
-            const screenHeight = window.innerHeight - 52;
+            const mobileTopGap = window.innerWidth <= 600 ? 20 : 0;
+            const screenHeight = window.innerHeight - 52 - mobileTopGap;
             const minHeight = 400;
             const maxHeight = Math.max(screenHeight * 0.9, minHeight);
             document.querySelectorAll('.project-item').forEach(item => {
