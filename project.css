@@ -12,7 +12,9 @@ body.project-page {
 }
 .nav-name-link:hover { opacity: 0.5; }
 
-/* ── Main layout: header/body scroll internally if needed, media strip pinned to bottom ── */
+/* ── Main layout: header/body scroll internally if needed, media strip pinned to bottom ──
+   Header, strip and body are siblings (not nested) so their visual order can differ
+   between desktop and mobile via the `order` property below. ── */
 #projectContent {
     position: fixed;
     top: 52px;
@@ -23,19 +25,12 @@ body.project-page {
     flex-direction: column;
 }
 
-.proj-top {
-    flex: 1;
-    min-height: 0; /* lets proj-body shrink so its own scroll kicks in, not the whole pane */
-    overflow: hidden;
-    padding: 25px 19px 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-}
-
 /* ── Header: large title + red date — stays put, never scrolls ── */
 .proj-header {
+    order: 1;
     flex-shrink: 0;
+    padding: 25px 19px 0;
+    margin-bottom: 40px;
     display: flex;
     align-items: baseline;
     gap: 20px;
@@ -60,8 +55,10 @@ body.project-page {
 
 /* ── Body: description (2/3, scrolls on its own) + related paper (1/3, stays put) ── */
 .proj-body {
+    order: 2;
     flex: 1;
     min-height: 0;
+    padding: 0 19px 24px;
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 48px;
@@ -150,6 +147,7 @@ body.project-page {
 
 /* ── Media strip: pinned to the bottom, flush to both edges ── */
 .media-strip {
+    order: 3;
     flex-shrink: 0;
     width: 100%;
     overflow-x: scroll;
@@ -274,34 +272,38 @@ body.project-page {
     border: none;
 }
 
-/* ── Responsive: title, text and paper name become one scrollable block ── */
+/* ── Responsive: header, then the image strip, then text + paper — one scrollable page ── */
 @media (max-width: 800px) {
-    .proj-top {
-        display: block;         /* plain stacking — no flex distribution to fight with */
-        padding: 24px 20px 0px;
-        overflow-y: auto;       /* title scrolls together with the rest — not pinned */
-        scrollbar-width: none;  /* no visible scrollbar, this is a phone */
+    body.project-page {
+        overflow: auto; /* the whole page scrolls now, nothing pinned */
     }
-    .proj-top::-webkit-scrollbar {
-        display: none;
+    #projectContent {
+        position: static; /* normal flow instead of a fixed, height-constrained pane */
+        margin-top: 52px; /* was previously supplied by position:fixed; top:52px */
     }
     .proj-header {
         width: 100%;
         flex-wrap: wrap;
+        padding: 24px 20px 0;
         margin-bottom: 24px;
     }
     #projectTitle {
         white-space: normal;
         font-size: 2.3rem; /* small enough that even the longest word fits on one line */
     }
+    .media-strip {
+        order: 2; /* right under the header, before the text */
+    }
     .proj-body {
+        order: 3;
         display: block;
+        padding: 24px 20px 24px;
     }
     .proj-desc-wrap {
         margin-bottom: 24px;
     }
     .proj-desc {
-        overflow: visible;      /* no separate inner scroll — proj-top handles it */
+        overflow: visible;      /* no separate inner scroll — the whole page scrolls */
     }
     .desc-scrollbar {
         display: none;          /* no scrollbar UI needed on phone */
