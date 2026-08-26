@@ -132,8 +132,8 @@
                 allMediaItems.push({ type: 'image', src });
             }
 
-            // Add vimeo video if available
-            if (p.vimeo_id) {
+            // Add vimeo video if available — shown last, after all images.
+            function addVimeoItem() {
                 const vimeoDiv = document.createElement('div');
                 vimeoDiv.className = 'grid-item';
                 vimeoDiv.dataset.vimeoId = p.vimeo_id;
@@ -197,6 +197,8 @@
             } else if (p.cover) {
                 addImageItem(p.cover, '');
             }
+
+            if (p.vimeo_id) addVimeoItem();
 
             // Duplicate the row for a seamless scrolling loop, same as the home page strip.
             const originals = Array.from(track.children);
@@ -365,27 +367,44 @@
         });
 
         // ── Media strip behavior (mirrors the home page scroll strip) ──
+        // Auto-play moves the track via CSS transform, not scrollLeft — iOS Safari can
+        // silently fail to repaint a JS-driven scrollLeft loop, even though the value
+        // itself updates, while transform-based movement always renders reliably.
+        // Manual drag/wheel/touch still uses native scrollLeft, since real user-driven
+        // scrolling already works fine everywhere; pauseMediaAutoScroll() hands off
+        // between the two so they never fight each other.
         const mediaStrip = document.getElementById('mediaStrip');
         const mediaTrack = document.getElementById('mediaTrack');
         const MEDIA_AUTO_SCROLL_SPEED = 0.5;
         let mediaAutoScrollActive = true;
         let mediaAutoScrollTimeout;
         let mediaBaseWidth = 0;
+        let mediaAutoOffset = 0;
 
         function mediaAutoScroll() {
-            if (mediaAutoScrollActive) {
-                mediaStrip.scrollLeft += MEDIA_AUTO_SCROLL_SPEED;
-                if (mediaStrip.scrollLeft >= mediaBaseWidth) {
-                    mediaStrip.scrollLeft = 0;
+            if (mediaAutoScrollActive && mediaBaseWidth > 0) {
+                mediaAutoOffset += MEDIA_AUTO_SCROLL_SPEED;
+                if (mediaAutoOffset >= mediaBaseWidth) {
+                    mediaAutoOffset -= mediaBaseWidth;
                 }
+                mediaTrack.style.transform = `translateX(${-mediaAutoOffset}px)`;
             }
             requestAnimationFrame(mediaAutoScroll);
         }
 
         function pauseMediaAutoScroll() {
+            if (mediaAutoScrollActive) {
+                mediaStrip.scrollLeft = mediaAutoOffset;
+                mediaTrack.style.transform = 'none';
+            }
             mediaAutoScrollActive = false;
             clearTimeout(mediaAutoScrollTimeout);
-            mediaAutoScrollTimeout = setTimeout(() => { mediaAutoScrollActive = true; }, 3000);
+            mediaAutoScrollTimeout = setTimeout(() => {
+                mediaAutoOffset = mediaBaseWidth > 0 ? mediaStrip.scrollLeft % mediaBaseWidth : 0;
+                mediaStrip.scrollLeft = 0;
+                mediaTrack.style.transform = `translateX(${-mediaAutoOffset}px)`;
+                mediaAutoScrollActive = true;
+            }, 3000);
         }
 
         let mediaIsDown = false, mediaStartX, mediaScrollLeft;
@@ -404,6 +423,10 @@
             const x = e.pageX - mediaStrip.offsetLeft;
             mediaStrip.scrollLeft = mediaScrollLeft - (x - mediaStartX) * 1.2;
         });
+
+        // ── Touch: hand off from auto-play to native scroll before the gesture starts ──
+        mediaStrip.addEventListener('touchstart', pauseMediaAutoScroll, { passive: true });
+
         mediaStrip.addEventListener('wheel', e => {
             pauseMediaAutoScroll();
             e.preventDefault();
