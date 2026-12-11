@@ -43,8 +43,26 @@
         // Edit this list to add/remove projects.
         // 'cover' is the thumbnail shown in the scroll strip.
         // 'images' are shown in the project detail page.
+        // 'size' sets the cover's height on the home page: 1 = full height (90% of the
+        // screen), smaller values scale it down from there.
         // All image paths are relative to index.html (e.g. "images/myfile.jpg")
         const PROJECTS = [
+            {
+                id: "proj4",
+                title: "Situated Perception",
+                year: "2026",
+                description: "Mobile robots are a promising platform for large-scale on-site construction, but unlike fixed-base robots, they lack mechanical reference links between workspaces. On evolving construction sites, this creates a fundamental challenge: maintaining consistent alignment between digital planning models and physical execution across multiple robot positions and operational scales. This paper presents a Spatial-AI-enabled multi-level localisation and alignment framework for mobile robotic construction that continuously relates an evolving physical assembly to a digital twin. It combines scene-level visual-inertial SLAM (OKVIS) for global localisation and navigation with deep-learning-based RGB-D object pose estimation for object-level alignment and manipulation. Trained on synthetic data, the perception system detects individual building elements and estimates their poses in real time, enabling selected assembled elements to serve as spatial anchors for updating the digital twin and fabrication plans during execution. The approach is evaluated in a high-fidelity simulated case study of autonomous dry brick assembly. Experiments assess anchor perception error, scene-to-design re-alignment error, and pick-and-place accuracy. The results demonstrate that coupling global SLAM with object-level as-built anchors enables spatially consistent, adaptive robotic construction across large, changing worksites.",
+                publications: "Saral, B., Chen, H., Leutenegger, S., Dörfler, K. <a href='https://doi.org/10.22260/ISARC2026/0044' target='_blank'> Situated Perception: Spatial AI-Enabled Scene- and Object-level Localisation for Mobile Robotic Assembly.</a> In: Proceedings of the 43rd International Symposium on Automation and Robotics in Construction (ISARC 2026), Singapore, pp. 334–341 (2026).",
+                size: 0.55,
+                cover: "images/situated-perception/situated-perception-square-image.png",
+                images: [
+                    { src: "images/situated-perception/experimental-setup.jpg", caption: "scene- and object-level perception" },
+                    { src: "images/situated-perception/process-image.jpg", caption: "mobile robotic dry brick assembly" },
+                    { src: "images/situated-perception/okvis-graphic.jpg", caption: "scene-level localisation with visual-inertial SLAM (OKVIS)" },
+                    { src: "images/situated-perception/dl-graphic.jpg", caption: "brick detection + pose estimation" },
+                    { src: "images/situated-perception/framework-image.jpg", caption: "anchor-based scene-to-design re-alignment" }
+                ]
+            },
             {
                 id: "proj1",
                 title: "Robotic Deconstruction of Mortar-Bound Brickwork",
@@ -52,6 +70,7 @@
                 description: "Robotic deconstruction offers a precise and environmentally responsible alternative to conventional demolition, enabling the selective recovery of building materials for reuse. This research presents a methodology for robotic deconstruction enabled by Spatial Artificial Intelligence (Spatial AI), demonstrated through the case of brickwork. The approach comprises: (1) a deep learning-based real-time object perception system, trained on synthetic photorealistic data to detect and localise individual bricks; (2) the incremental registration and spatial mapping of these discrete elements within an evolving as-built digital twin; and (3) reasoning and control routines that enable perception- and mapping-informed, stepwise robotic deconstruction. The mortar-bound deconstruction project builds on the previous dry-stacked case study by moving the concept closer to real-world application, while addressing challenges such as brick perception with mortar occlusion, as well as robotic mortar removal, and brick detachment.",
                 publications: "Saral, B., Chen, H., Leutenegger, S., Dörfler, K. <a href='https://link.springer.com/article/10.1007/s41693-026-00185-1' target='_blank'> Robotic deconstruction of brickwork enabled by Spatial AI.</a> Construction Robotics 10, 26 (2026).",
                 vimeo_id: "1196653117",
+                size: 1,
                 cover: "images/deconstruction/Figure_3-thumb.jpg",
                 images: [
                     { src: "images/deconstruction/Figure_1.jpg", caption: "drill" },
@@ -70,6 +89,7 @@
                 description: "Within the context of advancing material reuse and circularity in building construction, the careful dismantling of building structures is a crucial step in salvaging materials. Our research is focused on illustrating the potential of Spatial Artificial Intelligence (Spatial AI)-integrated mobile robotic systems to facilitate and streamline such a careful process of autonomous dismantling. In this pursuit, we present a case study that tests and evaluates methods for the autonomous robotic disassembly of a dry-stacked brick structure of unknown geometry carried out by a mobile robot. By utilizing deep learning-based object-level localization using the onboard sensing capabilities of a hand-in-eye RGB-D camera, a mobile robotic system is designed to detect and localize individual objects, in this case, bricks, within a complex brickwork structure. This information is subsequently employed within the robotic disassembly routine, further encompassing several critical components, including path planning, collision avoidance, and robotic control, all contributing to a seamless disassembly process. Furthermore, our exploration extends its scope to the possibility of capturing and documenting the current as well as the evolving state of the disassembled building structure through digital twins, opening new avenues for efficient and transparent deconstruction processes that align with the goals of material reuse and circularity.",
                 publications: "Saral, B., Chen, H., Leutenegger, S., Dörfler, K. <a href='https://link.springer.com/chapter/10.1007/978-3-032-22607-5_19' target='_blank'> Mobile Robotic Brickwork Disassembly for Material Reuse.</a> In: Yablonina, M., Harrison, P.H., Peters, B., Anderson, J., Hoban, N., Mollica, Z. (eds) Robotic Fabrication in Architecture, Art and Design 2024. ROB|ARCH 2024. Springer, Cham (2026). New Frontiers Runner-up Award.",
                 vimeo_id: "1109961831",
+                size: 0.85,
                 cover: "images/disassembly/Figure_1-thumb.jpg",
                 images: [
                     { src: "images/disassembly/Figure_2.jpg", caption: "mobile robotic disassembly" },
@@ -86,6 +106,7 @@
                 description: "Increasing world population and climate disasters evoke the need for reliable housing construction, creating a demand for rapid training strategies for craftspeople. Conventional construction training methods, typically consisting of 2D plans, manuals, and personal instructions, often lack the spatial and temporal complexity of specific craftwork. This makes it difficult to meet current demands quickly and sustainably. Augmented Reality (AR) technology, which involves overlaying digital information onto real-world environments, offers an alternative to conventional documentation and representation, making it suitable for construction training purposes. AR can enhance spatial comprehension, provide step-by-step temporal guidance, and simplify navigation between different levels of information, which is particularly beneficial for vernacular building methods that use irregular materials such as bamboo. In this project, we present our research on utilizing mobile AR technology in the context of construction training. The objective is to offer visual guidance for carrying out a dedicated building process without dictating, giving craftspeople necessary technical information but also space for creative amendment, thereby exceeding the bounds of normative building. The primary case study focuses on a Philippines-based foundation that teaches local craftspeople a vernacular-inspired bamboo assembly building method for affordable housing. We developed an AR app to support their trainees, involving firstly modeling the building process for prefabricated bamboo panels as a graph-map data structure based on time-based actions and, secondly, designing a learning journey with a custom user interface tailored to meet the unique challenges of the case study. A set of online training sessions and an on-site user study have been conducted to measure the app’s success factors, such as user engagement, adoption, user autonomy, and productivity gain among local craftspeople. This user study has also illuminated the emergence of new relationships between various stakeholders—designers, planners, production managers, and craftspeople—caused by newly adopted technologies intervening with traditional crafts and the social, cultural, and personal changes they could bring.",
                 publications: "Saral, B. <a href ='https://mediatum.ub.tum.de/69514?query=saral&show_id=1702064&srcnodeid=69514' target='_blank'> Alternative Representation Methods in Construction and Training: AR App for Guiding Bamboo Assembly in Low-cost Housing Construction in the Global South. </a> Master's thesis, Technische Universität München (2022).",
                 vimeo_id: "757760331",
+                size: 0.7,
                 cover: "images/augmented-training/Figure_1-thumb.jpg",
                 images: [
                     { src: "images/augmented-training/Figure_1.jpg", caption: "" },
@@ -125,6 +146,14 @@
             if (strip) baseWidth = strip.scrollWidth / 2;
         }
 
+        // ── Cover height from a project's size: a share of 90% of the viewport (minus the
+        // nav, plus a little extra headroom on phones so the tallest image doesn't touch it) ──
+        function projectHeight(size) {
+            const mobileTopGap = window.innerWidth <= 600 ? 20 : 0;
+            const screenHeight = window.innerHeight - 52 - mobileTopGap;
+            return Math.floor(screenHeight * 0.9 * (size || 1));
+        }
+
         // ── Build scroll strip ──
         function buildStrip() {
             const track = document.getElementById('scrollTrack');
@@ -133,19 +162,14 @@
             PROJECTS.forEach((p, i) => {
                 const item = document.createElement('div');
                 item.className = 'project-item';
-                // Generate random height between a fixed floor and 90% of viewport (accounting for
-                // nav, plus a little extra headroom on phones so the tallest images don't touch it)
-                const mobileTopGap = window.innerWidth <= 600 ? 20 : 0;
-                const screenHeight = window.innerHeight - 52 - mobileTopGap;
-                const minHeight = 450;
-                const maxHeight = Math.max(screenHeight * 0.9, minHeight);
-                const randomHeight = Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
-                
+                const height = projectHeight(p.size);
+
                 // Store project data on the element for easy access
                 item.dataset.projectId = p.id;
                 item.dataset.projectData = JSON.stringify(p);
-                item.dataset.baseHeight = randomHeight;
-                
+                item.dataset.size = p.size || 1;
+                item.dataset.baseHeight = height;
+
                 item.onclick = () => {
                     // Store project data for project.html to read
                     sessionStorage.setItem('currentProject', item.dataset.projectData);
@@ -156,7 +180,7 @@
                     <div class="proj-label-top">
                         <span class="proj-title-top">${p.title}, ${p.year}</span>
                     </div>
-                    <div class="proj-img-wrap" style="height: ${randomHeight}px;">
+                    <div class="proj-img-wrap" style="height: ${height}px;">
                         <img src="${p.cover}" alt="${p.title}" onerror="this.parentElement.classList.add('no-img')">
                         <div class="proj-num">${String(i + 1).padStart(2, '0')}</div>
                     </div>
@@ -285,13 +309,8 @@
 
         // ── Resize handler ──
         window.addEventListener('resize', () => {
-            const mobileTopGap = window.innerWidth <= 600 ? 20 : 0;
-            const screenHeight = window.innerHeight - 52 - mobileTopGap;
-            const minHeight = 400;
-            const maxHeight = Math.max(screenHeight * 0.9, minHeight);
             document.querySelectorAll('.project-item').forEach(item => {
-                const randomHeight = Math.floor(Math.random() * (maxHeight - minHeight + 1)) + minHeight;
-                item.dataset.baseHeight = randomHeight;
+                item.dataset.baseHeight = projectHeight(parseFloat(item.dataset.size));
             });
             // Re-measure text widths and re-derive heights on resize
             adjustImageHeights();
